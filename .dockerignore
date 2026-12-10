@@ -1,0 +1,6 @@
+.env
+.venv
+transform/target
+transform/logs
+__pycache__
+tests

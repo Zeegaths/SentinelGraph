@@ -1,0 +1,55 @@
+name: sentinelgraph
+version: "1.0.0"
+config-version: 2
+profile: sentinelgraph
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Ethereum mainnet assets the amount-based rules trust. Anything else (spam tokens,
+  # address-poisoning dust) still counts for the wallet's own sanctions contact, but not
+  # for amounts or for one-hop (SANCTIONED_INDIRECT) links.
+  stablecoins:
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": USDC
+    "0xdac17f958d2ee523a2206206994597c13d831ec7": USDT
+    "0x6b175474e89094c44da98b954eedeac495271d0f": DAI
+  core_tokens:
+    "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": WETH
+    "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": WBTC
+
+  # Risk rule thresholds. Documented in the README and exposed through MCP.
+  dust_usd: 100              # ignore stablecoin moves under $100 for amount rules
+  dust_eth: 0.05             # ignore ETH / WETH moves under 0.05
+  rapid_window_minutes: 30   # pass-through: funds out within this window after funds in
+  rapid_share: 0.8           # pass-through: at least 80% of the incoming amount leaves
+  fan_out_window_minutes: 60 # fan-out: window after an incoming transfer
+  fan_out_min_recipients: 5  # fan-out: distinct recipients in that window
+  burst_min_per_hour: 30     # burst: transfers in one hour
+  large_multiple: 10         # large transfer: this many times the wallet's median
+  large_min_usd: 10000       # large transfer floor, stablecoins
+  large_min_eth: 5           # large transfer floor, ETH / WETH
+
+# Views: a new wallet pulled by the API shows up in every model instantly,
+# no dbt run per request.
+models:
+  sentinelgraph:
+    +materialized: view
+
+seeds:
+  sentinelgraph:
+    ofac_eth_addresses:
+      +column_types:
+        address: text
+        source: text
+        retrieved_on: date
+    known_entities:
+      +column_types:
+        address: text
+        name: text
+        entity_type: text
+        source: text

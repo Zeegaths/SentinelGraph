@@ -1,0 +1,7 @@
+.env
+.venv/
+__pycache__/
+transform/target/
+transform/logs/
+transform/dbt_packages/
+.user.yml

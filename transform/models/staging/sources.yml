@@ -1,0 +1,12 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    description: "Wallet history from the Etherscan V2 API, written by sentinel/ingest.py"
+    tables:
+      - name: transactions
+        description: "Native ETH transactions (account/txlist)"
+      - name: token_transfers
+        description: "ERC-20 Transfer events (account/tokentx)"
+      - name: wallet_ingests
+        description: "One row per wallet pull: window, hop, and whether the history was truncated"

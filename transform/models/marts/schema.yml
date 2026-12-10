@@ -1,0 +1,58 @@
+version: 2
+
+models:
+  - name: dim_wallet_profile
+    description: "One row per wallet under review: activity, flows and counterparties over its analysis window."
+    columns:
+      - name: wallet
+        description: "Wallet address, lowercase."
+        data_tests: [not_null, unique]
+      - name: window_days
+        data_tests: [not_null]
+      - name: transfer_count
+        data_tests: [not_null]
+      - name: history_truncated
+        description: "True when Etherscan's page cap cut the history short."
+        data_tests: [not_null]
+
+  - name: fct_wallet_counterparties
+    description: "One row per (wallet under review, counterparty): the wallet's relationship graph."
+    columns:
+      - name: wallet
+        data_tests: [not_null]
+      - name: counterparty
+        data_tests: [not_null]
+      - name: is_sanctioned
+        description: "Counterparty is on the OFAC SDN list."
+        data_tests: [not_null]
+    data_tests:
+      - unique_combination:
+          arguments:
+            column_a: wallet
+            column_b: counterparty
+
+  - name: fct_risk_signals
+    description: "One row per (wallet, rule that fired), with the evidence behind it."
+    columns:
+      - name: wallet
+        data_tests: [not_null]
+      - name: rule_id
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [SANCTIONED_SELF, SANCTIONED_DIRECT, SANCTIONED_INDIRECT, RAPID_PASS_THROUGH, FAN_OUT, LARGE_TRANSFER, BURST_ACTIVITY]
+      - name: severity
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [high, medium, low]
+      - name: evidence
+        description: "JSON array of the transactions behind the signal."
+        data_tests: [not_null]
+    data_tests:
+      - unique_combination:
+          arguments:
+            column_a: wallet
+            column_b: rule_id

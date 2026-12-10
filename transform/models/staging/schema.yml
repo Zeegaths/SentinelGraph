@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: stg_known_entities
+    description: "Known services (exchanges and others) from the known_entities seed, one row per address."
+    columns:
+      - name: address
+        data_tests: [not_null, unique]
+      - name: entity_name
+        data_tests: [not_null]
+      - name: entity_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [exchange, dex, bridge, service]
