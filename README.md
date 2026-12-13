@@ -68,6 +68,17 @@ curl -X POST "http://localhost:8000/wallets/0xWALLET/screen?days=90"
 curl "http://localhost:8000/wallets/0xWALLET/explain"
 ```
 
+## Test wallets
+
+| Address | What it is | Expected |
+|---|---|---|
+| `0x098b716b8aaf21512996dc57eb0615e2383e2f96` | Lazarus Group (OFAC listed) | 100, high. SANCTIONED_SELF only |
+| `0x28C6c06298d514Db089934071355E5743bf21d60` | Binance 14 hot wallet | 50, high. Pattern rules from normal exchange flow; Known exchange label |
+| `0xb699fc59cc8632906dbb391b40c625e8c3777777` | Spam bot sending junk tokens to famous addresses | Pattern rules only. Junk tokens to a sanctioned address do not count as sanctions contact |
+| `0x123` | Invalid input | HTTP 400 |
+
+Results depend on the 90-day window, so counts shift as the window moves.
+
 ## API
 
 | Method | Path | Returns |

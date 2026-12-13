@@ -39,6 +39,7 @@ r1 as (
                'sanctioned_address', w.counterparty, 'asset', w.asset_symbol,
                'amount', round(w.amount, 6)) order by w.block_time desc) as evidence
     from w join ofac o on o.address = w.counterparty
+    where w.asset_class in ('core', 'stablecoin')   -- junk tokens from or to sanctioned addresses are noise
     group by w.chain_id, w.wallet
 ),
 
